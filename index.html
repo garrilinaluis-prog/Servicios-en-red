@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEON OVERDRIVE // Sector 7</title>
+  <style>
+    @import url('https://googleapis.com');
+
+    :root {
+      --bg: #05050a;
+      --cyan: #00f3ff;
+      --pink: #ff007f;
+      --purple: #9d00ff;
+      --glass: rgba(15, 15, 30, 0.7);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: #fff;
+      font-family: 'Rajdhani', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+      background-image:
+        linear-gradient(rgba(0, 243, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 243, 255, 0.05) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 5%;
+      border-bottom: 1px solid rgba(0, 243, 255, 0.2);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: 1.5rem;
+      letter-spacing: 3px;
+      color: var(--cyan);
+      text-shadow: 0 0 10px var(--cyan);
+    }
+
+    .logo span {
+      color: var(--pink);
+      text-shadow: 0 0 10px var(--pink);
+    }
+
+    nav button {
+      background: transparent;
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      padding: 8px 18px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: 0.3s;
+      text-transform: uppercase;
+    }
+
+    nav button:hover {
+      background: var(--cyan);
+      color: var(--bg);
+      box-shadow: 0 0 15px var(--cyan);
+    }
+
+    .hero {
+      text-align: center;
+      padding: 60px 20px 30px;
+    }
+
+    h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(2.5rem, 6vw, 4.5rem);
+      font-weight: 900;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, var(--cyan), #fff, var(--pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 15px;
+    }
+
+    .subtitle {
+      font-size: 1.2rem;
+      color: #a0a0c0;
+      max-width: 600px;
+      margin: 0 auto 30px;
+    }
+
+    /* Contenedor del Juego */
+    .arcade-container {
+      max-width: 800px;
+      margin: 0 auto 50px;
+      background: var(--glass);
+      border: 2px solid var(--purple);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 0 30px rgba(157, 0, 255, 0.3);
+      text-align: center;
+    }
+
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.1rem;
+      margin-bottom: 15px;
+      color: var(--cyan);
+    }
+
+    canvas {
+      background: radial-gradient(circle at center, #0d0d1f 0%, #020205 100%);
+      border: 1px solid rgba(0, 243, 255, 0.3);
+      border-radius: 8px;
+      display: block;
+      margin: 0 auto;
+      max-width: 100%;
+      cursor: crosshair;
+    }
+
+    .controls-hint {
+      margin-top: 15px;
+      font-size: 0.95rem;
+      color: #8888aa;
+    }
+
+    /* Tarjetas de Lore / Explorador */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 25px;
+      max-width: 1000px;
+      margin: 0 auto 80px;
+      padding: 0 20px;
+    }
+
+    .card {
+      background: var(--glass);
+      border: 1px solid rgba(255, 0, 127, 0.3);
+      padding: 25px;
+      border-radius: 10px;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      border-color: var(--pink);
+      box-shadow: 0 10px 25px rgba(255, 0, 127, 0.2);
+    }
+
+    .card h3 {
+      font-family: 'Orbitron', sans-serif;
+      color: var(--pink);
+      margin-bottom: 10px;
+      font-size: 1.2rem;
+    }
+
+    .card p {
+      color: #ccc;
+      line-height: 1.5;
+    }
+
+    .btn-play {
+      background: linear-gradient(45deg, var(--pink), var(--purple));
+      border: none;
+      color: white;
+      padding: 12px 30px;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: bold;
+      font-size: 1rem;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-top: 15px;
+      box-shadow: 0 0 20px rgba(255, 0, 127, 0.5);
+      transition: 0.2s;
+    }
+
+    .btn-play:hover {
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">NEON<span>OVERDRIVE</span></div>
+    <nav>
+      <button onclick="cambiarTema()">Cambiar Frecuencia</button>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <h1>Sobrevive al Vacío</h1>
+    <p class="subtitle">Pilota tu interceptor cuántico a través de la tormenta de meteoritos de Neo-Tokio 2099.</p>
+  </section>
+
+  <section class="arcade-container">
+    <div class="hud">
+      <span>PUNTOS: <strong id="score">0</strong></span>
+      <span>RÉCORD: <strong id="highScore">0</strong></span>
+    </div>
+    <canvas id="gameCanvas" width="750" height="400"></canvas>
+    <button class="btn-play" id="startBtn" onclick="iniciarJuego()">INICIAR MISIÓN</button>
+    <p class="controls-hint">Usa las teclas <strong>← →</strong> o mueve el <strong>ratón / dedo</strong> sobre la pantalla para esquivar.</p>
+  </section>
+
+  <section class="grid">
+    <div class="card">
+      <h3>01 // MOTOR DE PLASMA</h3>
+      <p>Propulsores de antimateria capaces de alcanzar velocidad sub-lumínica en menos de 0.4 segundos.</p>
+    </div>
+    <div class="card">
+      <h3>02 // SECTOR CERO</h3>
+      <p>Zona de exclusión orbital infestada de chatarra espacial y asteroides cargados de radiación.</p>
+    </div>
+    <div class="card">
+      <h3>03 // ESCUDO DEFLECTOR</h3>
+      <p>Matriz energética experimental. Un solo impacto directo puede sobrecargar el núcleo.</p>
+    </div>
+  </section>
+
+  <script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const scoreEl = document.getElementById('score');
+    const highScoreEl = document.getElementById('highScore');
+    const startBtn = document.getElementById('startBtn');
+
+    let score = 0;
+    let highScore = 0;
+    let gameRunning = false;
+    let animationId;
+
+    // Nave del jugador
+    const player = {
+      x: canvas.width / 2,
+      y: canvas.height - 50,
+      width: 30,
+      height: 35,
+      speed: 7,
+      color: '#00f3ff'
+    };
+
+    let obstacles = [];
+    let particles = [];
+    let keys = {};
+
+    // Controles de teclado
+    window.addEventListener('keydown', e => keys[e.key] = true);
+    window.addEventListener('keyup', e => keys[e.key] = false);
+
+    // Controles de ratón y táctil
+    canvas.addEventListener('mousemove', e => {
+      if (!gameRunning) return;
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      player.x = (e.clientX - rect.left) * scaleX;
+    });
+
+    canvas.addEventListener('touchmove', e => {
+      if (!gameRunning) return;
+      e.preventDefault();
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      player.x = (e.touches[0].clientX - rect.left) * scaleX;
+    }, { passive: false });
+
+    function crearParticula(x, y, color) {
+      for (let i = 0; i < 15; i++) {
+        particles.push({
+          x, y,
+          vx: (Math.random() - 0.5) * 8,
+          vy: (Math.random() - 0.5) * 8,
+          life: 1,
+          color
+        });
+      }
+    }
+
+    function iniciarJuego() {
+      score = 0;
+      obstacles = [];
+      particles = [];
+      player.x = canvas.width / 2;
+      gameRunning = true;
+      startBtn.style.display = 'none';
+      scoreEl.textContent = score;
+      loop();
+    }
+
+    function dibujarNave() {
+      ctx.save();
+      ctx.translate(player.x, player.y);
+      ctx.shadowBlur = 15;
+      ctx.shadowColor = player.color;
+      ctx.fillStyle = player.color;
+
+      ctx.beginPath();
+      ctx.moveTo(0, -player.height / 2);
+      ctx.lineTo(player.width / 2, player.height / 2);
+      ctx.lineTo(0, player.height / 3);
+      ctx.lineTo(-player.width / 2, player.height / 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function actualizar() {
+      // Movimiento teclado
+      if (keys['ArrowLeft'] || keys['a']) player.x -= player.speed;
+      if (keys['ArrowRight'] || keys['d']) player.x += player.speed;
+
+      // Límites
+      if (player.x < player.width) player.x = player.width;
+      if (player.x > canvas.width - player.width) player.x = canvas.width - player.width;
+
+      // Generar asteroides
+      if (Math.random() < 0.05 + (score * 0.0001)) {
+        const size = Math.random() * 25 + 15;
+        obstacles.push({
+          x: Math.random() * (canvas.width - size),
+          y: -size,
+          size: size,
+          speed: Math.random() * 3 + 3 + (score * 0.02),
+          color: Math.random() > 0.5 ? '#ff007f' : '#9d00ff'
+        });
+      }
+
+      // Mover asteroides y detectar colisiones
+      for (let i = obstacles.length - 1; i >= 0; i--) {
+        let obs = obstacles[i];
+        obs.y += obs.speed;
+
+        // Colisión simple
+        const dist = Math.hypot(player.x - (obs.x + obs.size / 2), player.y - (obs.y + obs.size / 2));
+        if (dist < (player.width / 2 + obs.size / 2) * 0.8) {
+          gameOver();
+          return;
+        }
+
+        // Salir de pantalla
+        if (obs.y > canvas.height) {
+          obstacles.splice(i, 1);
+          score += 10;
+          scoreEl.textContent = score;
+        }
+      }
+
+      // Partículas
+      for (let i = particles.length - 1; i >= 0; i--) {
+        let p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life -= 0.03;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+    }
+
+    function dibujar() {
