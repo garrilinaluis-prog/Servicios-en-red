@@ -370,3 +370,65 @@
     }
 
     function dibujar() {
+                ctx.fillRect(obs.x, obs.y, obs.size, obs.size);
+        ctx.restore();
+      });
+
+      particles.forEach(p => {
+        ctx.globalAlpha = p.life;
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x, p.y, 4, 4);
+        ctx.globalAlpha = 1;
+      });
+    }
+
+    function loop() {
+      if (!gameRunning) return;
+      actualizar();
+      dibujar();
+      animationId = requestAnimationFrame(loop);
+    }
+
+    function gameOver() {
+      gameRunning = false;
+      cancelAnimationFrame(animationId);
+      crearParticula(player.x, player.y, '#00f3ff');
+      crearParticula(player.x, player.y, '#ff007f');
+      dibujar();
+
+      if (score > highScore) {
+        highScore = score;
+        highScoreEl.textContent = highScore;
+      }
+
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#ff007f';
+      ctx.font = '900 36px Orbitron';
+      ctx.textAlign = 'center';
+      ctx.fillText('NAVE DESTRUIDA', canvas.width / 2, canvas.height / 2 - 10);
+
+      startBtn.textContent = 'REINTENTAR';
+      startBtn.style.display = 'inline-block';
+    }
+
+    let temaAlternativo = false;
+    function cambiarTema() {
+      temaAlternativo = !temaAlternativo;
+      const root = document.documentElement;
+      if (temaAlternativo) {
+        root.style.setProperty('--cyan', '#00ff66');
+        root.style.setProperty('--pink', '#ffaa00');
+        player.color = '#00ff66';
+      } else {
+        root.style.setProperty('--cyan', '#00f3ff');
+        root.style.setProperty('--pink', '#ff007f');
+        player.color = '#00f3ff';
+      }
+      if (!gameRunning) dibujar();
+    }
+
+    dibujarNave();
+  </script>
+</body>
+</html>
